@@ -1,3 +1,24 @@
-[template]
+[package]
+name = "shopping-list"
+version = "0.1.0"
 entrypoint = "shopping.typ"
-thumbnail = "thumbnail.png"
+authors = ["Matthias Wünsch"]
+license = "MIT"
+description = "Minimal A6 shopping-list template"
+repository = "https://git.wuensch.sh/mjwcodr/typst-templates"
+keywords = ["shopping", "list", "checklist", "a6"]
+categories = ["utility", "layout"]
+compiler = "0.13.0"
+
+[template]
+path = "."
+entrypoint = "example.typ"
+thumbnail = "template.png"
+
+[tool.utpm]
+exclude = [
+  ".*",
+  "*.md",
+  "*.pdf",
+  "result",
+]

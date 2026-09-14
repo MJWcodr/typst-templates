@@ -1,0 +1,12 @@
+smith2023quantum:
+  type: article
+  title: A Quantum Test
+  author: ["Smith, John"]
+  date: 2023
+  parent:
+    type: periodical
+    title: Journal of Tests
+    volume: 12
+    issue: 3
+  page-range: 45-58
+  doi: 10.1000/example

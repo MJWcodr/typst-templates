@@ -1,0 +1,25 @@
+[package]
+name = "iu-template"
+version = "0.1.0"
+entrypoint = "iu.typ"
+authors = ["Matthias Wünsch"]
+license = "MIT"
+description = "IU Internationale Hochschule workbook template (A4 and ebook layouts, IU citation style)"
+repository = "https://git.wuensch.sh/mjwcodr/typst-templates"
+keywords = ["iu", "university", "workbook", "advanced-workbook", "thesis"]
+categories = ["thesis", "report"]
+compiler = "0.13.0"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
+
+[tool.utpm]
+# Not part of the installed package: dev examples, build artifacts, dotfiles.
+exclude = [
+  ".*",
+  "*.md",
+  "*.pdf",
+  "example*",
+  "result",
+]
