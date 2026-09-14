@@ -1,0 +1,41 @@
+## 0.1.0 (2026-09-14)
+
+### Cosmetic
+
+- Update doku
+
+### Feature
+
+- Improve style
+- Add new formatting typst
+- Switch to Aerial
+- Add Arial Black
+- Add cv as template
+- Change Title
+- Add a partly working page counter
+- Initial Commit
+
+### Fix
+
+- fix toml
+- update license
+- add proper package description
+- change typst.toml
+- add template
+- add background
+- initial presentation title
+- add first presentation template
+- add shopping list
+- improve style a bit
+- change cv and add compact layout
+- add files and metadata
+- use aerial
+- add new stuff
+- add new version
+- be compatible with modern typst
+- readd last working version
+- add new files
+
+### Test
+
+- Update IU
