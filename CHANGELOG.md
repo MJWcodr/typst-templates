@@ -1,3 +1,10 @@
+## 1.0.0 (2026-12-13)
+
+### Feature
+
+- add IU submission checks and remove ebook mode
+- add IU thesis support and align submission templates with the guides
+
 ## 0.2.0 (2026-12-12)
 
 ### Feature
