@@ -9,4 +9,4 @@ smith2023quantum:
     volume: 12
     issue: 3
   page-range: 45-58
-  doi: 10.1000/example
+  serial-number: {doi: "10.1000/example"}
