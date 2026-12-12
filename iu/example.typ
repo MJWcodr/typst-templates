@@ -3,26 +3,27 @@
 #show: template.with(
   author: "John Doe",
   course_of_study: "Computer Science",
-  lang: "de",
+  lang: "en",
   student_number: "1234567",
   subject_id: "CS101",
   tutor: "Dr. Jane Doe",
-  subject: "Introduction to Computer Science",
-  type_of_work: "Advanced Workbook",
+  course-name: "Introduction to Computer Science",
+  paper-title: "An Introduction to Sorting Algorithms",
+  type_of_work: "Academic Paper",
   bibliography: bibliography("example.bib"),
-  use_iu_required_fonts: false,
   compact_layout: false,
 )
 
 = Introduction
 #lorem(100)
 
-= Chapter 1: Basics
+= Basics
 #lorem(20)
 
 
-== Chapter 1a: Fundamentals
-The important works of @smith2023quantum, @brown2022ml, @zhang2024neural, @tech2023report and @garcia2023analysis are discussed in this chapter.
+== Fundamentals
+#cite(<smith2023quantum>, form: "prose", supplement: [p. 114]) introduce the topic.
+The works of @brown2022ml, @zhang2024neural, @tech2023report and @garcia2023analysis are also discussed.
 
 #lorem(30)
 
@@ -34,20 +35,20 @@ The important works of @smith2023quantum, @brown2022ml, @zhang2024neural, @tech2
 
 #lorem(100)
 
-== Chapter 1b: Basics
+== Applications
 
 #lorem(30)
 
 
-= Chapter 2: Heading Test
+= Further Discussion
 
 #lorem(30)
 
-== Chapter 2a: Profound
+== Methods
 
 #lorem(30)
 
-=== Chapter 2a.1: Deep
+=== Implementation
 
 #lorem(30)
 
@@ -63,14 +64,14 @@ hello_world()
 
 ```
 
-= Chapter 3: Cool Table
+= Example Tables
 
 #lorem(10)
 
 #table(
   columns: (auto, auto, auto),
   align: (left, center, right),
-  [Hello], [Skibidi], [lol],
+  [Label], [Description], [Note],
   lorem(3), lorem(50), lorem(30) 
 )
 
@@ -79,7 +80,7 @@ hello_world()
 #table(
   columns: (auto, auto, auto),
   align: (left, center, right),
-  lorem(1), [Skibidi], lorem(1),
+  [Label], [Description], [Note],
   lorem(3), lorem(5), lorem(10),
   lorem(3), lorem(5), lorem(10),
   lorem(3), lorem(5), lorem(10),
@@ -88,7 +89,7 @@ hello_world()
   lorem(3), lorem(5), lorem(10)
 )
 
-= Chapter 4: Conclusion
+= Conclusion
 
 #lorem(100)
 

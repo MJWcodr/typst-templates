@@ -2,6 +2,25 @@
 // the global of the same name, so show/set rules must go through this alias.
 #let bib-el = bibliography
 
+#let iu-bibliography-style(lang: "de") = {
+  // Typst 0.15 hard-codes CSL hanging indents to 1.5em. Apply IU's
+  // 1.27cm indent to the generated entry paragraphs instead.
+  let style = read("iu.csl").replace("hanging-indent=\"true\"", "hanging-indent=\"false\"")
+  bytes(if lang == "en" {
+    style.replace("delimiter-precedes-last=\"never\"", "delimiter-precedes-last=\"contextual\"")
+  } else {
+    style
+  })
+}
+
+#let iu-source-cite(key, supplement: none) = {
+  // The bundled style emits its outer parentheses as separate text elements.
+  // Keep the original citation so it shares the bibliography's disambiguation.
+  show text.where(text: "("): none
+  show text.where(text: ")"): none
+  cite(key, supplement: supplement)
+}
+
 // Wrap a figure or table with its source so both stay with the caption.
 #let iu-figure(body, caption: none, source: none, kind: auto, ..options) = {
   let kind = if kind != auto { kind } else if body.func() == table { table } else { image }
@@ -46,8 +65,10 @@
   appendices: none, // Optional unnumbered sections after the references
   date: datetime.today(),
   lang: "de",
-  heading-numbering: none,
+  heading-numbering: "1.1",
+  block-quote-marks: false,
   use_iu_required_fonts: true,
+  font-family: auto,
   // Change in document modes
   // Add compact mode
   compact_layout: false,
@@ -63,8 +84,11 @@
     "assets/IU_Internationale_Hochschule_logo.svg",
     height: 3em,
   ),
+  thesis-options: none, // Supplied by the thesis show rule
   body,
 ) = {
+  let is-thesis = thesis-options != none
+  let iu-style = iu-bibliography-style(lang: lang)
   let title = if paper-title == none { subject } else { paper-title }
   let course = if course-name == none and paper-title != none { subject } else { course-name }
   let title-text = title
@@ -94,8 +118,10 @@
   }
 
 
-  let font = if use_iu_required_fonts {
-    ("Arial", "Liberation Sans", "DejaVu Sans Mono")
+  let font = if font-family != auto {
+    font-family
+  } else if use_iu_required_fonts {
+    ("Liberation Sans", "Arial", "DejaVu Sans Mono")
   } else {
     ("Fira Sans", "Liberation Sans", "DejaVu Sans Mono")
   }
@@ -152,7 +178,7 @@
   }
   set page(
     ..page_setup,
-    header: page_header,
+    header: if not is-thesis { page_header },
     footer: page_footer,
   )
 
@@ -170,13 +196,28 @@
   show heading: set align(left)
   show heading: set par(justify: false)
   show heading: set text(weight: "bold", size: 11pt)
-  show heading: set block(above: 12pt, below: 1em + 6pt)
+  show heading: set block(above: 12pt, below: 6pt)
   show heading.where(level: 1): set text(size: 16pt)
-  show heading.where(level: 1): set block(below: 1em + 12pt)
+  show heading.where(level: 1): set block(below: 12pt)
   show heading.where(level: 2): set text(size: 14pt)
 
   show outline: set par(justify: false)
   show outline.entry: set text(weight: "regular")
+
+  let bibliography-uses-iu = (
+    bibliography != none
+    and bibliography.fields().at("style", default: bibliography-style) in ("iu.csl", iu-style)
+  )
+  show cite.where(form: "prose", style: auto): it => {
+    if bibliography-uses-iu {
+      // Match the name separator as a whole text element. An ampersand in a
+      // corporate author's name is part of that name's text element.
+      show text.where(text: " & "): if lang == "en" { " and " } else { " und " }
+      it
+    } else {
+      it
+    }
+  }
 
   // Opt-in diagnostics for typst query. Whole-work citations can omit a locator.
   show cite: it => {
@@ -204,18 +245,20 @@
 
     // Full university name (required in text form even when the logo is
     // present) and the logo
-    grid(
-      columns: (1fr, auto),
-      align(
-        left + horizon,
-        text(
-          weight: "bold",
-          size: 12pt,
-          [IU Internationale Hochschule],
+    if not is-thesis {
+      grid(
+        columns: (1fr, auto),
+        align(
+          left + horizon,
+          text(
+            weight: "bold",
+            size: 12pt,
+            [IU Internationale Hochschule],
+          ),
         ),
-      ),
-      align(right, university_logo),
-    )
+        align(right, university_logo),
+      )
+    }
 
     // Format the date once so both title page layouts agree
     let formatted_date = if type(date) == datetime {
@@ -252,7 +295,26 @@
       ),
     )
 
-    if title_page_layout == "classic" {
+    if is-thesis {
+      set align(center)
+      set text(hyphenate: false)
+      let label_supervisor = if lang == "en" { "Supervisor" } else { "Betreuende Person" }
+      text(16pt, weight: "bold", type_of_work)
+      v(1fr)
+      thesis-options.university
+      linebreak()
+      [#label_course: #course_of_study]
+      v(1fr)
+      text(20pt, weight: "bold", title)
+      v(1fr)
+      author
+      linebreak()
+      [#label_student_number: #student_number]
+      v(1fr)
+      [#label_supervisor: #tutor]
+      linebreak()
+      [#label_date: #formatted_date]
+    } else if title_page_layout == "classic" {
       v(3em)
       if type_of_work != none { block(below: 0.8em, text(12pt, type_of_work)) }
       if course != none { block(text(12pt, course)) }
@@ -284,7 +346,14 @@
     set page(numbering: "I", footer: page_footer)
     counter(page).update(2)
 
-    if front-matter != none {
+    if is-thesis and thesis-options.confidentiality != none {
+      let title = if lang == "en" { "Confidentiality Notice" } else { "Sperrvermerk" }
+      heading(outlined: false, title)
+      thesis-options.confidentiality
+      pagebreak(weak: true)
+    }
+
+    if not is-thesis and front-matter != none {
       front-matter
       pagebreak(weak: true)
     }
@@ -293,6 +362,7 @@
     v(12pt)
     {
       show outline.entry: set text(hyphenate: false)
+      show outline.entry.where(level: 1): set text(weight: "bold")
       show outline.entry: it => {
         let prefix = it.prefix()
         let entry = it.body() + h(0.3em) + box(width: 1fr, it.fill) + h(0.3em) + it.page()
@@ -305,6 +375,19 @@
         v(3pt)
       }
       outline(title: none, depth: 3)
+    }
+
+    if is-thesis {
+      if front-matter != none {
+        pagebreak(weak: true)
+        front-matter
+      }
+      if thesis-options.abstract != none {
+        pagebreak(weak: true)
+        heading[Abstract]
+        set par(leading: 1em, spacing: 1em + 6pt, justify: true)
+        thesis-options.abstract
+      }
     }
 
     context {
@@ -389,7 +472,22 @@
     inset: (left: 1.27cm),
     {
       set par(justify: true, first-line-indent: 0pt)
-      it.body
+      if it.quotes == true or (it.quotes == auto and block-quote-marks) {
+        let body = it.body
+        if body == [ ] {
+          body = []
+        } else if body.has("children") {
+          let children = body.children
+          let first = children.position(child => child != [ ])
+          let last = children.rev().position(child => child != [ ])
+          body = if first == none { [] } else {
+            children.slice(first, children.len() - last).join()
+          }
+        }
+        if lang == "de" { [„#body“] } else { [“#body”] }
+      } else {
+        it.body
+      }
       if it.attribution != none {
         if type(it.attribution) == content and it.attribution.func() == cite {
           [ #it.attribution]
@@ -406,7 +504,12 @@
   // so the cleanup happens here and covers every bibliography in the document.
   show bib-el: it => {
     show regex("[?!]\\."): m => m.text.slice(0, -1)
-    it
+    if it.style == iu-style {
+      show block: entry => par(hanging-indent: 1.27cm, entry.body)
+      it
+    } else {
+      it
+    }
   }
 
   {
@@ -425,14 +528,7 @@
     }
     // The style comes from this package, so the relative CSL path resolves
     // against the package rather than the caller's document.
-    let style = if bibliography-style == "iu.csl" and lang == "en" {
-      bytes(read("iu.csl").replace(
-        "delimiter-precedes-last=\"never\"",
-        "delimiter-precedes-last=\"contextual\"",
-      ))
-    } else {
-      bibliography-style
-    }
+    let style = if bibliography-style == "iu.csl" { iu-style } else { bibliography-style }
     show bib-el: set bib-el(style: style, title: none, full: false)
     // IU Zitierleitfaden 2.3.1: left-aligned, 1.5 line spacing, 1.27 cm
     // hanging indent; default style is iu.csl (APA 7, German/English)
@@ -440,7 +536,6 @@
       leading: 1em,
       justify: false,
       first-line-indent: 0em,
-      hanging-indent: 1.27cm,
     )
     bibliography
   }
@@ -449,5 +544,60 @@
     if not compact_layout { pagebreak(weak: true) }
     appendices
   }
+
+  if is-thesis and thesis-options.declaration != none {
+    pagebreak(weak: true)
+    thesis-options.declaration
+  }
 }
 
+#let thesis(
+  abstract-de: none,
+  abstract-en: none,
+  keywords-de: (),
+  keywords-en: (),
+  confidentiality: none,
+  declaration: none,
+  university-name: none,
+  type_of_work: none,
+  lang: "de",
+  ..options,
+  body,
+) = {
+  let university = if university-name != none { university-name } else if lang == "en" {
+    "IU International University of Applied Sciences"
+  } else {
+    "IU Internationale Hochschule"
+  }
+  let work = if type_of_work != none { type_of_work } else if lang == "en" {
+    "Bachelor’s Thesis"
+  } else {
+    "Bachelorarbeit"
+  }
+  let abstracts = (
+    ("de", abstract-de, "Schlüsselwörter", keywords-de),
+    ("en", abstract-en, "Keywords", keywords-en),
+  )
+  let abstract = abstracts.filter(entry => entry.at(1) != none).map(
+    ((language, summary, label, keywords)) => {
+      set text(lang: language)
+      summary
+      if keywords.len() > 0 {
+        linebreak()
+        [*#label:* #keywords.join(", ")]
+      }
+    },
+  ).join(parbreak())
+  template(
+    lang: lang,
+    type_of_work: work,
+    ..options,
+    thesis-options: (
+      university: university,
+      abstract: if abstract != [] { abstract },
+      confidentiality: confidentiality,
+      declaration: declaration,
+    ),
+    body,
+  )
+}

@@ -2,17 +2,39 @@
 
 Requires Typst 0.15.1 or later.
 
-For a submission, use the default A4 layout. The compact and ebook layouts are for reading. Use Arial or install Liberation Sans if Arial is unavailable. The bundled Typst font DejaVu Sans Mono is the last fallback.
+For a submission, use the default A4 layout. The compact and ebook layouts are for reading. The default font is Liberation Sans. Set `font-family: "Arial"` to use Arial when its regular, bold, italic, and bold italic faces are installed.
 
 Set `paper-title` and `course-name` independently. Existing documents can still supply `subject` as the title. The balanced cover uses IU orange by default. Override it with `accent_color`. Supply `front-matter` for sections such as an abstract and `abbreviations` for the abbreviation list. Pass `appendices` as content with unnumbered headings such as `= Anhang A`. For multiple appendices, include an appendix list before the first appendix.
 
-Use the exported `iu-figure` for captioned figures or tables with a source line. Pass the title through `caption` and the source through `source`, for example `source: [Eigene Darstellung.]`. The template adds the localized prefix. Figure and table lists appear from three captioned items of each kind.
+Use the exported `iu-figure` for captioned figures or tables with a source line. Pass the title through `caption` and the source through `source`, for example `source: [Eigene Darstellung.]`. The template adds the localized prefix. With the bundled citation style, use `source: [Eigene Darstellung in Anlehnung an #iu-source-cite(<smith2023quantum>, supplement: [S. 46]).]` for an adapted figure. Figure and table lists appear from three captioned items of each kind.
 
-Chapter headings are unnumbered by default. Set `heading-numbering: "1.1"` to show chapter numbers in both the main text and the table of contents.
+Body chapters are numbered by default and first-level entries in the table of contents are bold. Set `heading-numbering: none` for documents that use unnumbered headings.
+
+Set `block-quote-marks: true` if your instructor requires visible quotation marks around block quotes. For one block, use `quote(block: true, quotes: true)`. The source stays outside the quotation marks.
+
+## Advanced Workbook
+
+[The workbook starter](template/main.typ) has six task sections with fictional prompts and sources. The IU workbook guide allows one A4 page of answer text per task, with a tolerance of ±10%. Use the course task sheet and myCampus instructions for your submission, including the electronic affidavit. Name the PDF `YYYYMMDD_LastName_FirstName_MatriculationNumber_CourseCode.pdf`.
+
+If a task calls for its own bibliography, use a separate reference file or inline references with distinct keys. Pass `style: iu-bibliography-style(lang: "de"), title: none, full: true` to that bibliography, and use `lang: "en"` for English.
+
+## Thesis
+
+Import `thesis` in place of `template` and use `#show: thesis.with(...)`. [The thesis example](example_thesis.typ) uses fictional content and can be compiled with `typst compile iu/example_thesis.typ` from the repository root.
+
+- Use the exact registered title in `paper-title`, your degree programme in `course_of_study`, and the supervisor’s name and academic title in `tutor`. Set `type_of_work` for the degree and `university-name` if your programme uses a different university designation. The default cover follows the layout of Annex A and omits the course name.
+- Set `abstract-de`, `abstract-en`, `keywords-de`, and `keywords-en`. The two summaries and their keyword lists share one section. Aim for about 200 words per language, three to seven keywords, and one page total as specified in §5.1. Use `front-matter` for optional pages such as acknowledgements. These follow the contents, as illustrated in Annex B. If needed, `confidentiality` inserts an optional notice immediately after the cover.
+- Thesis body headings are numbered by default and first-level entries in the contents are bold. The cover counts as page I without showing its number. The front matter uses Roman numerals and Arabic numbering starts at the main text and continues through the end.
+- Put the signed usage-rights form in `appendices` and add the signed IU confidentiality agreement there if writing with a company. Pass the already-signed Annex C declaration as `declaration: image("eidesstattliche-erklaerung.png", height: 24cm)`. It appears on a separate final page after the appendices. These forms come from the Thesis-Handbuch or myCampus.
+- Check the body page count for your degree against §5.1 of the Thesis-Handbuch dated 1 October 2026. Name the submission file using `YYYYMMDD_LastName_FirstName_MatriculationNumber_ThesisType`, for example `20270511_Beispiel_Jane_00000000_Bachelorarbeit.pdf`.
 
 ## Citation review
 
+When moving a document from an older local copy that uses `bibliography-file: "bibliography.yml"`, pass `bibliography: bibliography("bibliography.yml")` from the document instead. This resolves the file relative to the document.
+
 Use `@smith2023quantum[S. 46]` for a German citation to a specific page. Use the corresponding locator for other source types, such as a paragraph number or timestamp. The bibliography defaults to cited works. For a standalone bibliography exercise, pass `full: true` explicitly when constructing the bibliography.
+
+Use `#cite(<smith2023quantum>, form: "prose", supplement: [S. 46])` to put the authors in the sentence. When citing same-author, same-year works, check the year suffixes. Typst 0.15.1 can omit these if narrative and parenthetical forms are mixed. Use the parenthetical form throughout for those works.
 
 Run this command from the document directory to review citations without a locator:
 
