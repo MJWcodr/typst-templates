@@ -72,9 +72,6 @@
   // Change in document modes
   // Add compact mode
   compact_layout: false,
-  // Ebook-reader mode: page size matches a 6" PocketBook Verse Pro Color
-  // screen (1072x1448 px at 300 dpi) so the PDF displays 1:1 without scaling
-  ebook_layout: false,
   // Title page layout: "balanced" (default) or "classic" (legacy top-anchored)
   title_page_layout: "balanced",
   // Accent for the badge and metadata rule on the balanced title page
@@ -91,6 +88,31 @@
   let iu-style = iu-bibliography-style(lang: lang)
   let title = if paper-title == none { subject } else { paper-title }
   let course = if course-name == none and paper-title != none { subject } else { course-name }
+
+  if sys.inputs.at("iu-submission-check", default: "false") == "true" {
+    let fields = (
+      ("paper-title", title),
+      ("author", author),
+      ("course_of_study", course_of_study),
+      ("student_number", student_number),
+      ("type_of_work", type_of_work),
+      ("tutor", tutor),
+      ("date", date),
+    )
+    if not is-thesis { fields.push(("course-name", course)) }
+    let hints = fields.filter(((_, value)) => value in (none, "", [])).map(
+      ((field, _)) => "Set `" + field + "` for the cover.",
+    )
+    if compact_layout {
+      hints.push("Set `compact_layout: false` for the submission layout.")
+    }
+    if is-thesis {
+      hints += thesis-options.hints
+    } else if title_page_layout not in ("balanced", "classic") {
+      hints.push("Use `title_page_layout: \"balanced\"` or `title_page_layout: \"classic\"`.")
+    }
+    assert(hints.len() == 0, message: "IU submission check:\n- " + hints.join("\n- "))
+  }
   let title-text = title
   if type(title) == str {
     let words = title.split(" ")
@@ -168,16 +190,9 @@
   )
   let page_footer = context align(center, text(9pt, counter(page).display()))
 
-  // Spread the page setup: passing width/height: auto explicitly would
-  // auto-size pages to their content, and paper: none is not allowed, so
-  // the A4 default must simply not be mentioned in ebook mode
-  let page_setup = if ebook_layout {
-    arguments(width: 90.8mm, height: 122.7mm, margin: (x: 5mm, y: 7mm))
-  } else {
-    arguments(paper: "a4", margin: (x: 2cm, y: 2cm))
-  }
   set page(
-    ..page_setup,
+    paper: "a4",
+    margin: (x: 2cm, y: 2cm),
     header: if not is-thesis { page_header },
     footer: page_footer,
   )
@@ -578,6 +593,18 @@
     ("de", abstract-de, "Schlüsselwörter", keywords-de),
     ("en", abstract-en, "Keywords", keywords-en),
   )
+  let hints = ()
+  for (language, summary, _, keywords) in abstracts {
+    if summary in (none, "", []) {
+      hints.push("Provide the thesis abstract in `abstract-" + language + "`.")
+    }
+    if keywords.len() not in range(3, 8) {
+      hints.push("Give three to seven thesis keywords in `keywords-" + language + "`.")
+    }
+  }
+  if declaration in (none, []) {
+    hints.push("Add the already-signed IU declaration as an image in `declaration`.")
+  }
   let abstract = abstracts.filter(entry => entry.at(1) != none).map(
     ((language, summary, label, keywords)) => {
       set text(lang: language)
@@ -597,6 +624,7 @@
       abstract: if abstract != [] { abstract },
       confidentiality: confidentiality,
       declaration: declaration,
+      hints: hints,
     ),
     body,
   )

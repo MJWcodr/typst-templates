@@ -2,7 +2,7 @@
 
 Requires Typst 0.15.1 or later.
 
-For a submission, use the default A4 layout. The compact and ebook layouts are for reading. The default font is Liberation Sans. Set `font-family: "Arial"` to use Arial when its regular, bold, italic, and bold italic faces are installed.
+For a submission, use the default A4 layout. The compact A4 layout is for reading. The default font is Liberation Sans. Set `font-family: "Arial"` to use Arial when its regular, bold, italic, and bold italic faces are installed.
 
 Set `paper-title` and `course-name` independently. Existing documents can still supply `subject` as the title. The balanced cover uses IU orange by default. Override it with `accent_color`. Supply `front-matter` for sections such as an abstract and `abbreviations` for the abbreviation list. Pass `appendices` as content with unnumbered headings such as `= Anhang A`. For multiple appendices, include an appendix list before the first appendix.
 
@@ -45,3 +45,7 @@ typst eval --input iu-citation-review=true 'query(<iu-citation-warning>).map(it 
 The report lists each flagged citation key and its printed page number. A citation to a work as a whole can omit a locator. The check looks for an absent supplement and leaves review of the supplement's contents to the author.
 
 The bundled CSL style is derived from APA and distributed under CC BY-SA 3.0 as indicated in `iu.csl`.
+
+## Check before submission
+
+Run `typst compile --input iu-submission-check=true main.typ` to check the cover fields and submission layout. For a thesis, this also checks for both abstracts, three to seven keywords per language, and a declaration. Typst lists the fields to fix and stops the check build if any are missing. Ordinary draft builds can still compile. The check verifies the inputs and keyword counts. Review the abstract length and the declaration signature yourself.
