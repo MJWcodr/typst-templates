@@ -2,9 +2,9 @@
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" demote-non-dropping-particle="never" initialize-with=". " names-delimiter=", " page-range-format="expanded" version="1.0">
   <!-- IU-Zitierstil: deutsche Variante von APA 7 gemäß dem Allgemeinen Zitierleitfaden
        der IU Internationale Hochschule (Stand 01.10.2025), basierend auf apa.csl.
-       Deutsch: „Hrsg.“, „Übers.“, „n.d.“; Datum in APA-Reihenfolge „2019, März 22“
-       (deutsche Reihenfolge „22. März 2019“ ist laut Fußnote 14 optional).
-       Englisch (bei #set text(lang: "en")): Standard-APA-Begriffe (Ed., Trans., 2019, March 22). -->
+       Deutsch: „Hrsg.“, „Übers.“, „n.d.“; Datum in deutscher Reihenfolge
+       „22. März 2019“ (laut Fußnote 14 optional neben der APA-Reihenfolge).
+       Englisch (bei #set text(lang: "en")): Standard-APA-Begriffe (Ed., Trans., March 22, 2019). -->
   <info>
     <title>IU Internationale Hochschule - APA 7 (Deutsch)</title>
     <title-short>IU Zitierleitfaden</title-short>
@@ -23,8 +23,8 @@
     </author>
     <category citation-format="author-date"/>
     <category field="generic-base"/>
-    <summary>Deutscher Autor-Jahr-Stil nach dem Allgemeinen Zitierleitfaden der IU Internationale Hochschule (Stand 01.10.2025), auf Basis von APA 7. IU-Abweichungen: kein Abrufdatum bei URLs, „n.d.“ statt „o. J.“, Datumsformat nach englischem Leitfaden (Jahr, Monat Tag — deutsche Reihenfolge optional laut Fußnote 14), „Hrsg.“, „S.“ für Seiten, kein Komma vor &amp; in deutschen Texten.</summary>
-    <updated>2026-09-10T00:00:00+00:00</updated>
+    <summary>Deutscher Autor-Jahr-Stil nach dem Allgemeinen Zitierleitfaden der IU Internationale Hochschule (Stand 01.10.2025), auf Basis von APA 7. IU-Abweichungen: kein Abrufdatum bei URLs, „n.d.“ statt „o. J.“, deutsches Datumsformat (Tag, Monat, Jahr — laut Fußnote 14 optional), „Hrsg.“, „S.“ für Seiten, kein Komma vor &amp; in deutschen Texten.</summary>
+    <updated>2026-12-11T00:00:00+00:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <locale xml:lang="en">
@@ -73,6 +73,11 @@
         <multiple>Übers.</multiple>
       </term>
     </terms>
+    <date form="text">
+      <date-part name="day" suffix=". "/>
+      <date-part name="month" suffix=" "/>
+      <date-part name="year"/>
+    </date>
   </locale>
   <locale xml:lang="es">
     <terms>
@@ -567,29 +572,39 @@
   </macro>
   <!-- 2. Date (APA 9.13-17) -->
   <macro name="date">
-    <!-- IU: Bei Zeitungsartikeln, Internetquellen u. ä. wird das vollständige Datum
-         in APA-Reihenfolge (Jahr, Monat Tag) angegeben — so verlangt es der englische
-         Leitfaden; der deutsche Leitfaden toleriert diese Reihenfolge (Fußnote 14). -->
+    <!-- IU: Vollständige Daten werden lokalisiert ausgegeben, auf Deutsch als
+         „22. März 2019“ und auf Englisch als „March 22, 2019“. -->
     <group delimiter="-" prefix="(" suffix=")">
       <choose>
         <if variable="issued">
-          <group delimiter=", ">
-            <group>
-              <text macro="date-issued-year"/>
-              <text variable="year-suffix"/>
-            </group>
-            <choose>
-              <if match="any" type="article-magazine article-newspaper broadcast collection document event motion_picture pamphlet performance personal_communication post post-weblog song speech webpage">
-                <!-- Many video and audio examples in manual give full dates. Err on the side of too much information. -->
-                <text macro="date-issued-month-day"/>
-              </if>
-              <!-- Only show the month and day for an unpublished `interview` or `paper-conference` -->
-              <else-if match="any" variable="collection-editor compiler editor editorial-director issue page supplement-number volume"/>
-              <else-if match="any" type="interview paper-conference">
-                <text macro="date-issued-month-day"/>
-              </else-if>
-            </choose>
-          </group>
+          <choose>
+            <if match="any" type="article-magazine article-newspaper broadcast collection document event motion_picture pamphlet performance personal_communication post post-weblog song speech webpage">
+              <!-- Many video and audio examples in manual give full dates. Err on the side of too much information. -->
+              <group>
+                <text macro="date-issued-full"/>
+                <text variable="year-suffix"/>
+              </group>
+            </if>
+            <!-- Only show the month and day for an unpublished `interview` or `paper-conference` -->
+            <else-if match="any" variable="collection-editor compiler editor editorial-director issue page supplement-number volume">
+              <group>
+                <text macro="date-issued-year"/>
+                <text variable="year-suffix"/>
+              </group>
+            </else-if>
+            <else-if match="any" type="interview paper-conference">
+              <group>
+                <text macro="date-issued-full"/>
+                <text variable="year-suffix"/>
+              </group>
+            </else-if>
+            <else>
+              <group>
+                <text macro="date-issued-year"/>
+                <text variable="year-suffix"/>
+              </group>
+            </else>
+          </choose>
         </if>
         <else-if variable="status">
           <!-- Print the status variable rather than use generic CSL terms (`in press`, etc.) -->
@@ -704,12 +719,6 @@
       <date-part name="year"/>
       <date-part form="numeric-leading-zeros" name="month"/>
       <date-part form="numeric-leading-zeros" name="day"/>
-    </date>
-  </macro>
-  <macro name="date-issued-month-day">
-    <date variable="issued">
-      <date-part name="month"/>
-      <date-part name="day" prefix=" "/>
     </date>
   </macro>
   <macro name="date-issued-year">

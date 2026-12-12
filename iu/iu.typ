@@ -56,11 +56,14 @@
   let label_student_number = if lang == "en" { "Student Number" } else {
     "Matrikelnummer"
   }
-  let label_course = if lang == "en" { "Course of Study" } else { "Kurs" }
+  let label_course = if lang == "en" { "Course of Study" } else { "Studiengang" }
   let label_tutor = if lang == "en" { "Tutor" } else { "Tutor" }
   let label_date = if lang == "en" { "Date" } else { "Datum" }
   let label_toc = if lang == "en" { "Table of Contents" } else {
     "Inhaltsverzeichnis"
+  }
+  let label_table_list = if lang == "en" { "List of Tables" } else {
+    "Tabellenverzeichnis"
   }
   let label_bibliography = if lang == "en" { "References" } else {
     "Literaturverzeichnis"
@@ -342,6 +345,19 @@
     v(1em)
     outline(title: none, depth: 1)
 
+    // IU requires a list of tables for documents with more than three tables.
+    context {
+      let table_count = query(figure.where(kind: table))
+        .filter(it => it.caption != none)
+        .len()
+      if table_count > 3 {
+        pagebreak()
+        heading(outlined: false, [#label_table_list])
+        v(1em)
+        outline(title: none, target: figure.where(kind: table))
+      }
+    }
+
     pagebreak()
   }
 
@@ -383,7 +399,7 @@
   show figure: set block(above: 1.5em, below: 1.5em)
 
   // Tables: horizontal rules only (no vertical grid), a bold header row,
-  // single spacing and breathing room above and below
+  // left-aligned cells, single spacing and breathing room above and below
   show table: set table(
     stroke: (x, y) => (
       top: if y == 0 { 0.7pt + gray.darken(40%) },
@@ -392,12 +408,11 @@
     inset: (x: 0.7em, y: 0.45em),
   )
   show table.cell.where(y: 0): set text(weight: "bold")
-  show table: set par(leading: compact_leading)
+  show table: set par(leading: compact_leading, justify: false)
   show table: set block(above: 1.5em, below: 1.5em)
 
-  // Block quotes (Zitierleitfaden 2.2.2): direct quotes longer than 40 words
-  // are set as an independent paragraph indented 1.27 cm on the left, without
-  // quotation marks; the source follows the final period in parentheses.
+  // Block quotes are indented 1.27 cm and enclosed in double quotation marks.
+  // The source follows the closing quotation mark in parentheses.
   show quote.where(block: true): it => {
     block(
       width: 100%,
@@ -406,7 +421,7 @@
       inset: (left: 1.27cm),
     )[
       #set par(justify: true, first-line-indent: 0em)
-      #it.body
+      "#it.body"
       #if it.attribution != none [
         (#it.attribution)
       ]
