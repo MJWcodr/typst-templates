@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" demote-non-dropping-particle="never" initialize-with=". " names-delimiter=", " page-range-format="expanded" version="1.0">
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" demote-non-dropping-particle="never" initialize-with=". " names-delimiter=", " delimiter-precedes-last="never" page-range-format="expanded" version="1.0">
   <!-- IU-Zitierstil: deutsche Variante von APA 7 gemäß dem Allgemeinen Zitierleitfaden
        der IU Internationale Hochschule (Stand 01.10.2025), basierend auf apa.csl.
        Deutsch: „Hrsg.“, „Übers.“, „n.d.“; Datum in deutscher Reihenfolge
@@ -342,7 +342,7 @@
   <macro name="author">
     <!-- Substitutes for missing authors: order prioritizes primary creators (e.g., composer, author) over secondary roles (e.g., editor, curator), with title as the final fallback. -->
     <names variable="composer">
-      <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+      <name and="symbol" name-as-sort-order="all"/>
       <label form="short" prefix=" (" suffix=")" text-case="title"/>
       <substitute>
         <names variable="author"/>
@@ -352,24 +352,24 @@
           <if type="broadcast">
             <names variable="script-writer director">
               <!-- Actors/performers and producers [not executive] not cited in APA style. -->
-              <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+              <name and="symbol" name-as-sort-order="all"/>
               <label prefix=" (" suffix=")" text-case="title"/>
             </names>
           </if>
         </choose>
         <names variable="director">
           <!-- For non-broadcast items, APA only cites directors and not writers. -->
-          <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+          <name and="symbol" name-as-sort-order="all"/>
           <label prefix=" (" suffix=")" text-case="title"/>
         </names>
         <names variable="guest host">
           <!-- TODO: Collapse variables when that becomes available. -->
-          <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+          <name and="symbol" name-as-sort-order="all"/>
           <label prefix=" (" suffix=")" text-case="title"/>
         </names>
         <names variable="producer">
           <!-- Producers not cited if there is a writer/director, but use if they are the principal creator. -->
-          <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+          <name and="symbol" name-as-sort-order="all"/>
           <label prefix=" (" suffix=")" text-case="title"/>
         </names>
         <choose>
@@ -385,11 +385,11 @@
           </else-if>
         </choose>
         <names variable="executive-producer">
-          <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+          <name and="symbol" name-as-sort-order="all"/>
           <label prefix=" (" suffix=")" text-case="title"/>
         </names>
         <names variable="series-creator">
-          <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+          <name and="symbol" name-as-sort-order="all"/>
           <label prefix=" (" suffix=")" text-case="title"/>
         </names>
         <names variable="editor-translator"/>
@@ -397,23 +397,23 @@
         <names variable="editor"/>
         <names variable="editorial-director"/>
         <names variable="compiler">
-          <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+          <name and="symbol" name-as-sort-order="all"/>
           <label prefix=" (" suffix=")" text-case="title"/>
         </names>
         <choose>
           <if match="any" type="event performance speech">
             <names variable="chair">
-              <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+              <name and="symbol" name-as-sort-order="all"/>
               <label prefix=" (" suffix=")" text-case="title"/>
             </names>
             <names variable="organizer">
-              <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+              <name and="symbol" name-as-sort-order="all"/>
               <label prefix=" (" suffix=")" text-case="title"/>
             </names>
           </if>
         </choose>
         <names variable="curator">
-          <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+          <name and="symbol" name-as-sort-order="all"/>
           <label prefix=" (" suffix=")" text-case="title"/>
         </names>
         <names variable="collection-editor"/>
@@ -439,7 +439,7 @@
         <else-if match="any" type="book musical_score pamphlet report standard">
           <names prefix="(" suffix=")" variable="contributor">
             <label form="verb" suffix=" "/>
-            <name and="symbol" delimiter-precedes-last="contextual" name-as-sort-order="all"/>
+            <name and="symbol" name-as-sort-order="all"/>
           </names>
         </else-if>
       </choose>
