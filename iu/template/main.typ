@@ -2,11 +2,12 @@
 
 #show: template.with(
   author: "Jane Doe",
-  course_of_study: "Computer Science",
+  course_of_study: "Informatik",
   student_number: "1234567",
   subject_id: "DLBWIRITT01",
   tutor: "Dr. Jane Doe",
-  subject: "Introduction to Academic Work",
+  course-name: "Einführung in das wissenschaftliche Arbeiten",
+  paper-title: "Beispiel für ein Advanced Workbook",
   type_of_work: "Advanced Workbook",
   lang: "de",
   // Build the bibliography in this file so its path stays relative to it.
@@ -14,12 +15,12 @@
   bibliography: bibliography("bibliography.yml"),
 )
 
-= Introduction
+= Einleitung
 
-Start writing here. This cites a sample source: @smith2023quantum.
+Beispiel für einen Kurzbeleg mit Seitenangabe @smith2023quantum[S. 46].
 
 #lorem(80)
 
-= Chapter 1
+= Hauptteil
 
 #lorem(120)

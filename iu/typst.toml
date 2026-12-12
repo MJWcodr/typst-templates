@@ -8,7 +8,7 @@ description = "IU Internationale Hochschule workbook template (A4 and ebook layo
 repository = "https://git.wuensch.sh/mjwcodr/typst-templates"
 keywords = ["iu", "university", "workbook", "advanced-workbook", "thesis"]
 categories = ["thesis", "report"]
-compiler = "0.13.0"
+compiler = "0.15.1"
 
 [template]
 path = "template"

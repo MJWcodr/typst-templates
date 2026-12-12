@@ -2,13 +2,35 @@
 // the global of the same name, so show/set rules must go through this alias.
 #let bib-el = bibliography
 
+// Wrap a figure or table with its source so both stay with the caption.
+#let iu-figure(body, caption: none, source: none, kind: auto, ..options) = {
+  let kind = if kind != auto { kind } else if body.func() == table { table } else { image }
+  figure(
+    if source == none { body } else {
+      block({
+        body
+        v(4pt)
+        align(left, text(10pt, context {
+          let prefix = if text.lang == "en" { "Source" } else { "Quelle" }
+          [#prefix: #source]
+        }))
+      })
+    },
+    kind: kind,
+    caption: caption,
+    ..options,
+  )
+}
+
 #let template(
   // Assignment Metadata
   author: none,
   course_of_study: none,
   student_number: none,
   type_of_work: none,
-  subject: none,
+  subject: none, // Legacy title when paper-title is omitted
+  paper-title: none,
+  course-name: none,
   subject_id: none,
   tutor: none,
   //
@@ -19,8 +41,12 @@
   // Bundled IU style by default. Pass a built-in style name, CSL bytes, or set
   // `style` explicitly in your own `bibliography(...)` call to override.
   bibliography-style: "iu.csl",
+  front-matter: none, // Optional unnumbered sections before the contents
+  abbreviations: none, // Optional list after the figure and table lists
+  appendices: none, // Optional unnumbered sections after the references
   date: datetime.today(),
   lang: "de",
+  heading-numbering: none,
   use_iu_required_fonts: true,
   // Change in document modes
   // Add compact mode
@@ -30,7 +56,7 @@
   ebook_layout: false,
   // Title page layout: "balanced" (default) or "classic" (legacy top-anchored)
   title_page_layout: "balanced",
-  // Accent color for the title page (IU brand orange by default)
+  // Accent for the badge and metadata rule on the balanced title page
   accent_color: rgb("#F18422"),
   // Bundled IU wordmark by default; pass `none` to omit it
   university_logo: image(
@@ -39,26 +65,24 @@
   ),
   body,
 ) = {
-  // Variables used within the document
-  let spacer = text(fill: gray)[#h(8pt) | #h(8pt)]
-
-  // Keep the title's last two words on one line so it never ends
-  // with a single orphaned word
-  let title_text = if type(subject) == str {
-    let words = subject.split(" ")
+  let title = if paper-title == none { subject } else { paper-title }
+  let course = if course-name == none and paper-title != none { subject } else { course-name }
+  let title-text = title
+  if type(title) == str {
+    let words = title.split(" ")
     if words.len() >= 2 {
-      words.slice(0, words.len() - 1).join(" ") + "\u{00A0}" + words.last()
-    } else { subject }
-  } else { subject }
+      title-text = words.slice(0, -1).join(" ") + "\u{00a0}" + words.last()
+    }
+  }
 
   // Localized labels
-  let label_student = if lang == "en" { "Student" } else { "Student" }
+  let label_student = "Student"
   let label_student_number = if lang == "en" { "Student Number" } else {
     "Matrikelnummer"
   }
   let label_course = if lang == "en" { "Course of Study" } else { "Studiengang" }
-  let label_tutor = if lang == "en" { "Tutor" } else { "Tutor" }
-  let label_date = if lang == "en" { "Date" } else { "Datum" }
+  let label_tutor = "Tutor"
+  let label_date = if lang == "en" { "Submission Date" } else { "Abgabedatum" }
   let label_toc = if lang == "en" { "Table of Contents" } else {
     "Inhaltsverzeichnis"
   }
@@ -70,13 +94,11 @@
   }
 
 
-  // IU requires Arial; Fira Sans is the metric-compatible fallback
-  let (font, fontTitle, fontTitleSubtitle) = if use_iu_required_fonts {
-    ("Arial", "Arial", "Arial")
+  let font = if use_iu_required_fonts {
+    ("Arial", "Liberation Sans", "DejaVu Sans Mono")
   } else {
-    ("Fira Sans", "Fira Sans", "Fira Sans")
+    ("Fira Sans", "Liberation Sans", "DejaVu Sans Mono")
   }
-  let fontTitleWeight = "bold"
 
   // Set some metadata for the build process
   // This is used to generate the document title and author
@@ -86,7 +108,7 @@
   [#metadata(if type(date) == datetime {
     date.display("[year][month][day]")
   } else { date }) <date_normalized>]
-  [#metadata(author.replace(" ", "_")) <author_normalized>]
+  [#metadata(if author != none { author.replace(" ", "_") }) <author_normalized>]
   [#metadata(student_number) <student_number>]
   [#metadata(subject_id) <subject_id>]
 
@@ -97,8 +119,8 @@
   // Document Metadata
   //
   set document(
-    title: subject + " - " + type_of_work,
-    author: author,
+    title: (title, type_of_work).filter(value => value != none).join(" - "),
+    author: if author == none { () } else { author },
     date: if type(date) == datetime { date } else { auto },
   )
 
@@ -106,51 +128,19 @@
   // Document Settings
   //
 
-  let page_header = context {
-    block(
-      width: 100%,
-      stroke: (bottom: 0.6pt + gray),
-      inset: (bottom: 6pt, left: 2pt),
-      grid(
-        columns: (75%, 25%),
-        align(
-          left,
-          text(
-            size: 8pt,
-            fill: gray.darken(50%),
-            (
-              if type_of_work == none { none } else {
-                [*#type_of_work*]
-              },
-              [#subject],
-            )
-              .filter(t => t != none)
-              .join(spacer),
-          ),
-        ),
-        align(
-          right,
-          text(size: 8pt, fill: gray.darken(50%), author),
-        ),
-      ),
-    )
-  }
-
-  // Footer with the page number centered at the bottom of the page, as the
-  // design guidelines require: uppercase Roman numerals for the front matter,
-  // Arabic numerals from the start of the main text. The muted size/colour
-  // match the header so the number does not compete with the body text.
-  let page_footer = context {
-    align(
-      center,
-      text(
-        size: 9pt,
-        fill: gray.darken(50%),
-        weight: "regular",
-        counter(page).display(),
-      ),
-    )
-  }
+  let page_header = block(
+    width: 100%,
+    stroke: (bottom: 0.6pt + gray),
+    inset: (bottom: 6pt, left: 2pt),
+    grid(
+      columns: (75%, 25%),
+      text(8pt, (if type_of_work != none { strong(type_of_work) }, title)
+        .filter(value => value != none)
+        .join([#h(8pt)|#h(8pt)])),
+      align(right, text(8pt, author)),
+    ),
+  )
+  let page_footer = context align(center, text(9pt, counter(page).display()))
 
   // Spread the page setup: passing width/height: auto explicitly would
   // auto-size pages to their content, and paper: none is not allowed, so
@@ -177,30 +167,30 @@
     hyphenate: true,
   )
 
-  // Headings: left-aligned and bold. Sizes and spacing follow the IU design
-  // guidelines (level 1: 16pt, 12pt before and after; levels 2-3: 14pt/11pt,
-  // 12pt before and 6pt after). Typst measures block spacing from the line
-  // box, so the line height (1em) is added to get the stated clear space.
-  show heading: it => {
-    let heading_size = if it.level == 1 {
-      16pt
-    } else if it.level == 2 {
-      14pt
-    } else {
-      11pt
-    }
-    let heading_below = if it.level == 1 { 1em + 12pt } else { 1em + 6pt }
-    block(above: 1em + 12pt, below: heading_below, {
-      set par(justify: false)
-      text(font: font, weight: "bold", size: heading_size, it.body)
-    })
-  }
+  show heading: set align(left)
+  show heading: set par(justify: false)
+  show heading: set text(weight: "bold", size: 11pt)
+  show heading: set block(above: 12pt, below: 1em + 6pt)
+  show heading.where(level: 1): set text(size: 16pt)
+  show heading.where(level: 1): set block(below: 1em + 12pt)
+  show heading.where(level: 2): set text(size: 14pt)
 
-  // Table of contents: entries are evenly spaced
-  show outline.entry: it => {
-    set block(above: 0.7em)
-    set text(weight: "regular")
+  show outline: set par(justify: false)
+  show outline.entry: set text(weight: "regular")
+
+  // Opt-in diagnostics for typst query. Whole-work citations can omit a locator.
+  show cite: it => {
     it
+    if (sys.inputs.at("iu-citation-review", default: "false") == "true"
+      and it.supplement == none and it.form in ("normal", "prose")) {
+      context [
+        #metadata((
+          citation: str(it.key),
+          page: counter(page).display(),
+          message: "No locator supplied. Check whether this cites a specific passage.",
+        )) <iu-citation-warning>
+      ]
+    }
   }
 
   //
@@ -219,8 +209,7 @@
       align(
         left + horizon,
         text(
-          font: fontTitle,
-          weight: fontTitleWeight,
+          weight: "bold",
           size: 12pt,
           [IU Internationale Hochschule],
         ),
@@ -237,31 +226,7 @@
       }
     } else { date }
 
-    // Eyebrow line and title, spanning the full page width
-    let eyebrow = block(
-      below: 1.5em,
-      if type_of_work == none { none } else {
-        box(
-          fill: accent_color,
-          inset: (x: 0.6em, y: 0.28em),
-          text(
-            font: fontTitleSubtitle,
-            size: 12pt,
-            weight: fontTitleWeight,
-            fill: white,
-            tracking: 0.08em,
-            upper(type_of_work),
-          ),
-        )
-      },
-    )
-    let title = text(
-      font: fontTitle,
-      weight: fontTitleWeight,
-      size: 24pt,
-      fill: black,
-      title_text,
-    )
+    let cover-title = text(24pt, weight: "bold", hyphenate: false, title-text)
 
     // Student/tutor/date information as a label-value table
     let info = (
@@ -280,50 +245,32 @@
         row-gutter: 0.6em,
         ..info
           .map(p => (
-            text(size: 10pt, fill: gray.darken(50%), weight: "bold")[*#(
-              p.at(0)
-            ):*],
-            text(size: 11pt, fill: black, p.at(1)),
+            text(10pt, weight: "bold")[#(p.at(0)):],
+            text(11pt, p.at(1)),
           ))
           .flatten(),
       ),
     )
 
     if title_page_layout == "classic" {
-      // Legacy layout: everything anchored to the top left
       v(3em)
-      block(
-        below: 0.8em,
-        text(
-          font: fontTitleSubtitle,
-          size: 12pt,
-          fill: gray.darken(50%),
-          type_of_work,
-        ),
-      )
-      title
-      block(
-        inset: (top: 3em),
-        text(
-          font: fontTitleSubtitle,
-          size: 12pt,
-          fill: gray.darken(50%),
-          [
-            *#label_student*: #author \
-            *#label_student_number*: #student_number \
-            *#label_course:* #course_of_study \
-            *#label_tutor*: #tutor \
-            *#label_date*: #formatted_date \
-          ],
-        ),
-      )
+      if type_of_work != none { block(below: 0.8em, text(12pt, type_of_work)) }
+      if course != none { block(text(12pt, course)) }
+      cover-title
+      block(inset: (top: 3em), text(12pt, info.map(p => [
+        *#(p.at(0)):* #(p.at(1))
+      ]).join(linebreak())))
     } else {
-      // Balanced layout: the title block sits about a third of the way down
-      // the page and the info table anchors the bottom, so the two gaps
-      // around the title read as a deliberate proportion
       v(0.7fr)
-      eyebrow
-      title
+      if type_of_work != none {
+        block(below: 1.5em, box(
+          fill: accent_color,
+          inset: (x: 0.6em, y: 0.28em),
+          text(12pt, weight: "bold", tracking: 0.08em, upper(type_of_work)),
+        ))
+      }
+      if course != none { block(text(12pt, course)) }
+      cover-title
       v(1.3fr)
       info_table
     }
@@ -337,25 +284,47 @@
     set page(numbering: "I", footer: page_footer)
     counter(page).update(2)
 
-    //
-    // Table of Contents
-    //
+    if front-matter != none {
+      front-matter
+      pagebreak(weak: true)
+    }
 
     heading(outlined: false, [#label_toc])
-    v(1em)
-    outline(title: none, depth: 1)
-
-    // IU requires a list of tables for documents with more than three tables.
-    context {
-      let table_count = query(figure.where(kind: table))
-        .filter(it => it.caption != none)
-        .len()
-      if table_count > 3 {
-        pagebreak()
-        heading(outlined: false, [#label_table_list])
-        v(1em)
-        outline(title: none, target: figure.where(kind: table))
+    v(12pt)
+    {
+      show outline.entry: set text(hyphenate: false)
+      show outline.entry: it => {
+        let prefix = it.prefix()
+        let entry = it.body() + h(0.3em) + box(width: 1fr, it.fill) + h(0.3em) + it.page()
+        let row = if it.element.numbering == none {
+          pad(left: (it.level - 1) * 1.2em, par(hanging-indent: 1em, entry))
+        } else {
+          it.indented(prefix, entry)
+        }
+        link(it.element.location(), row)
+        v(3pt)
       }
+      outline(title: none, depth: 3)
+    }
+
+    context {
+      for (kind, title) in (
+        (image, if lang == "en" { "List of Figures" } else { "Abbildungsverzeichnis" }),
+        (table, label_table_list),
+      ) {
+        let target = figure.where(kind: kind, outlined: true)
+        if query(target).filter(it => it.caption != none).len() >= 3 {
+          pagebreak(weak: true)
+          heading(numbering: none, title)
+          outline(title: none, target: target)
+        }
+      }
+    }
+
+    if abbreviations != none {
+      pagebreak(weak: true)
+      heading(if lang == "en" { "List of Abbreviations" } else { "Abkürzungsverzeichnis" })
+      abbreviations
     }
 
     pagebreak()
@@ -369,8 +338,8 @@
   counter(page).update(1)
 
   set par(
-    leading: 1em, // 1.5 line spacing (Word equivalent for Arial 11pt)
-    spacing: 1em + 6pt, // one line height + 6pt spacing after paragraphs
+    leading: 1em, // About 19pt between baselines in Arial 11pt
+    spacing: 1em + 6pt,
     first-line-indent: 0em,
     justify: true,
   )
@@ -395,8 +364,12 @@
   show footnote.entry: set text(size: 10pt, font: font)
   show footnote.entry: set par(justify: true)
 
-  // Figures: add spacing above and below
   show figure: set block(above: 1.5em, below: 1.5em)
+  show figure: set align(left)
+  show figure.caption: set par(justify: false)
+  set figure.caption(position: top, separator: [ ])
+  show figure.where(kind: table): set figure(supplement: "Tab.")
+  show figure.where(kind: image): set figure(supplement: if lang == "en" { "Fig." } else { "Abb." })
 
   // Tables: horizontal rules only (no vertical grid), a bold header row,
   // left-aligned cells, single spacing and breathing room above and below
@@ -411,22 +384,21 @@
   show table: set par(leading: compact_leading, justify: false)
   show table: set block(above: 1.5em, below: 1.5em)
 
-  // Block quotes are indented 1.27 cm and enclosed in double quotation marks.
-  // The source follows the closing quotation mark in parentheses.
-  show quote.where(block: true): it => {
-    block(
-      width: 100%,
-      above: 1.5em,
-      below: 1.5em,
-      inset: (left: 1.27cm),
-    )[
-      #set par(justify: true, first-line-indent: 0em)
-      "#it.body"
-      #if it.attribution != none [
-        (#it.attribution)
-      ]
-    ]
-  }
+  show quote.where(block: true): it => block(
+    width: 100%,
+    inset: (left: 1.27cm),
+    {
+      set par(justify: true, first-line-indent: 0pt)
+      it.body
+      if it.attribution != none {
+        if type(it.attribution) == content and it.attribution.func() == cite {
+          [ #it.attribution]
+        } else {
+          [ (#it.attribution)]
+        }
+      }
+    },
+  )
 
   // Typst's CSL renderer (hayagriva) only drops a period when the buffer
   // already ends in one, so a title ending in "?" or "!" renders as "?." /
@@ -437,18 +409,31 @@
     it
   }
 
-  body
+  {
+    set heading(numbering: heading-numbering)
+    body
+  }
 
-  if (bibliography != none) {
+  if bibliography != none {
     // Weak break: content files may already end with their own page break,
     // and a second one would leave a blank page
-    if (not compact_layout) { pagebreak(weak: true) }
-
-    heading(label_bibliography)
+    context {
+      if bibliography.fields().at("full", default: false) or query(cite).len() > 0 {
+        if not compact_layout { pagebreak(weak: true) }
+        heading(label_bibliography)
+      }
+    }
     // The style comes from this package, so the relative CSL path resolves
     // against the package rather than the caller's document.
-    show bib-el: set bib-el(style: bibliography-style, title: none, full: true)
-    show bib-el: set text(10pt, font: font)
+    let style = if bibliography-style == "iu.csl" and lang == "en" {
+      bytes(read("iu.csl").replace(
+        "delimiter-precedes-last=\"never\"",
+        "delimiter-precedes-last=\"contextual\"",
+      ))
+    } else {
+      bibliography-style
+    }
+    show bib-el: set bib-el(style: style, title: none, full: false)
     // IU Zitierleitfaden 2.3.1: left-aligned, 1.5 line spacing, 1.27 cm
     // hanging indent; default style is iu.csl (APA 7, German/English)
     show bib-el: set par(
@@ -458,6 +443,11 @@
       hanging-indent: 1.27cm,
     )
     bibliography
+  }
+
+  if appendices != none {
+    if not compact_layout { pagebreak(weak: true) }
+    appendices
   }
 }
 
