@@ -210,11 +210,15 @@
 
   show heading: set align(left)
   show heading: set par(justify: false)
-  show heading: set text(weight: "bold", size: 11pt)
+  show heading: set text(weight: "bold", size: 11pt, bottom-edge: "descender")
   show heading: set block(above: 12pt, below: 6pt)
+  // Match the visible gaps from the IU formatting PDF and the LibreOffice
+  // DOCX reference. Typst measures block spacing from the text box.
+  // TODO: Verify both gaps with the same DOCX exported from Microsoft Word.
   show heading.where(level: 1): set text(size: 16pt)
-  show heading.where(level: 1): set block(below: 12pt)
+  show heading.where(level: 1): set block(below: 22pt)
   show heading.where(level: 2): set text(size: 14pt)
+  show heading.where(level: 2): set block(below: 15pt)
 
   show outline: set par(justify: false)
   show outline.entry: set text(weight: "regular")
