@@ -8,7 +8,7 @@
   subject_id: "CS101",
   tutor: "Dr. Jane Doe",
   course-name: "Introduction to Computer Science",
-  paper-title: "An Introduction to Sorting Algorithms",
+  subtitle: "An introduction to sorting algorithms",
   type_of_work: "Academic Paper",
   bibliography: bibliography("example.bib"),
   compact_layout: false,
@@ -71,7 +71,7 @@ hello_world()
 #table(
   columns: (auto, auto, auto),
   align: (left, center, right),
-  [Label], [Description], [Note],
+  table.header([Label], [Description], [Note]),
   lorem(3), lorem(50), lorem(30) 
 )
 
@@ -80,7 +80,7 @@ hello_world()
 #table(
   columns: (auto, auto, auto),
   align: (left, center, right),
-  [Label], [Description], [Note],
+  table.header([Label], [Description], [Note]),
   lorem(3), lorem(5), lorem(10),
   lorem(3), lorem(5), lorem(10),
   lorem(3), lorem(5), lorem(10),

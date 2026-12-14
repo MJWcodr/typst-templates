@@ -7,7 +7,7 @@
   student_number: "1234567",
   subject_id: "CS101",
   tutor: "Dr. Jane Doe",
-  subject: "Introduction to Computer Science",
+  course-name: "Introduction to Computer Science",
   type_of_work: "Advanced Workbook",
   bibliography: bibliography("example.bib"),
   use_iu_required_fonts: false,

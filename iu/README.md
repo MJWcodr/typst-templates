@@ -4,11 +4,15 @@ Requires Typst 0.15.1 or later.
 
 For a submission, use the default A4 layout. The compact A4 layout is for reading. The default font is Liberation Sans. Set `font-family: "Arial"` to use Arial when its regular, bold, italic, and bold italic faces are installed.
 
-Set `paper-title` and `course-name` independently. Existing documents can still supply `subject` as the title. The balanced cover uses IU orange by default. Override it with `accent_color`. Supply `front-matter` for sections such as an abstract and `abbreviations` for the abbreviation list. Pass `appendices` as content with unnumbered headings such as `= Anhang A`. For multiple appendices, include an appendix list before the first appendix.
+Set `course-name` to the course name. If you omit `title`, the template uses `course-name` as the title. Set `subtitle` to add a line below the title on the cover and include it in the PDF title metadata.
+
+Documents pin the template version in their imports, for example `@local/iu-template:0.2.0`. When upgrading to 0.2.0, use `title` in place of `paper-title`. Move `subject` to `course-name` if it names the course, or to `title` if it names the paper.
+
+The balanced cover uses IU orange by default. Override it with `accent_color`. Supply `front-matter` for sections such as an abstract and `abbreviations` for the abbreviation list. Pass `appendices` as content with unnumbered headings such as `= Anhang A`. For multiple appendices, include an appendix list before the first appendix.
 
 Use the exported `iu-figure` for captioned figures or tables with a source line. Pass the title through `caption` and the source through `source`, for example `source: [Eigene Darstellung.]`. The template adds the localized prefix. With the bundled citation style, use `source: [Eigene Darstellung in Anlehnung an #iu-source-cite(<smith2023quantum>, supplement: [S. 46]).]` for an adapted figure. Figure and table lists appear from three captioned items of each kind.
 
-Body chapters are numbered by default and first-level entries in the table of contents are bold. Set `heading-numbering: none` for documents that use unnumbered headings.
+Body chapters are numbered by default (`1`, `1.1`, `1.1.1`), including in the workbook starter. The table of contents uses dotted leaders and indented subsections. Only first-level entries are bold. Set `heading-numbering: none` for documents that use unnumbered headings, for example when a course requires the task numbers as part of the heading text.
 
 Set `block-quote-marks: true` if your instructor requires visible quotation marks around block quotes. For one block, use `quote(block: true, quotes: true)`. The source stays outside the quotation marks.
 
@@ -22,7 +26,7 @@ If a task calls for its own bibliography, use a separate reference file or inlin
 
 Import `thesis` in place of `template` and use `#show: thesis.with(...)`. [The thesis example](example_thesis.typ) uses fictional content and can be compiled with `typst compile iu/example_thesis.typ` from the repository root.
 
-- Use the exact registered title in `paper-title`, your degree programme in `course_of_study`, and the supervisor’s name and academic title in `tutor`. Set `type_of_work` for the degree and `university-name` if your programme uses a different university designation. The default cover follows the layout of Annex A and omits the course name.
+- Use the exact registered title in `title`, your degree programme in `course_of_study`, and the supervisor’s name and academic title in `tutor`. Set `type_of_work` for the degree and `university-name` if your programme uses a different university designation. The default cover follows the layout of Annex A and omits the course name.
 - Set `abstract-de`, `abstract-en`, `keywords-de`, and `keywords-en`. The two summaries and their keyword lists share one section. Aim for about 200 words per language, three to seven keywords, and one page total as specified in §5.1. Use `front-matter` for optional pages such as acknowledgements. These follow the contents, as illustrated in Annex B. If needed, `confidentiality` inserts an optional notice immediately after the cover.
 - Thesis body headings are numbered by default and first-level entries in the contents are bold. The cover counts as page I without showing its number. The front matter uses Roman numerals and Arabic numbering starts at the main text and continues through the end.
 - Put the signed usage-rights form in `appendices` and add the signed IU confidentiality agreement there if writing with a company. Pass the already-signed Annex C declaration as `declaration: image("eidesstattliche-erklaerung.png", height: 24cm)`. It appears on a separate final page after the appendices. These forms come from the Thesis-Handbuch or myCampus.
@@ -45,6 +49,31 @@ typst eval --input iu-citation-review=true 'query(<iu-citation-warning>).map(it 
 The report lists each flagged citation key and its printed page number. A citation to a work as a whole can omit a locator. The check looks for an absent supplement and leaves review of the supplement's contents to the author.
 
 The bundled CSL style is derived from APA and distributed under CC BY-SA 3.0 as indicated in `iu.csl`.
+
+## Legal citations
+
+Import `iu-law` and `iu-case-cite` alongside `template` from `@local/iu-template:0.2.0`, or from `iu.typ` when working directly with the template source. Both functions produce in-text citations without bibliography entries. Include official abbreviations such as `BGB` and `BAG` in the template's `abbreviations` list. [IU Allgemeiner Zitierleitfaden § 2.4.2 (1 October 2025)](https://res.cloudinary.com/iugroup/image/upload/v1764593394/Zitierleitfaden-IU_yl1quy.pdf#page=40)
+
+```typst
+#import "@local/iu-template:0.2.0": iu-law, iu-case-cite
+
+#iu-law("BGB", 433, abs: 1, satz: 1)                   // § 433 Abs. 1 S. 1 BGB
+#iu-law("BGB", "312g", abs: 2, satz: 1, nr: 1)         // § 312g Abs. 2 S. 1 Nr. 1 BGB
+#iu-law("GG", 5, article: true, abs: 1, satz: 1)       // Art. 5 Abs. 1 S. 1 GG
+#iu-law("HGB", (48, 50))                              // §§ 48, 50 HGB
+#iu-law("BGB", 433, through: 435)                      // §§ 433–435 BGB
+#iu-law("AktG", 127, version: 1937)                    // § 127 AktG idF v. 1937
+```
+
+Pass provision numbers as integers or strings. Use `uabs`, `hs`, `buchst`, `lit`, `alt` and `fall` for more specific locators. Omit `version` when citing the current text. On first mention, you can pass the full name and abbreviation, such as `"Handelsgesetzbuch (HGB)"`.
+
+For a court decision, pass the decision date as a Typst `datetime`. Supply `year` and `page` for a journal or `rn` for a database. Use `record` for a database reference number such as `"2018, 33732"` in BeckRS. Choose one source for each citation.
+
+```typst
+#let decision-date = datetime(year: 2022, month: 9, day: 13)
+#iu-case-cite("BAG", decision-date, "1 ABR 22/21", "NZA", year: 2022, page: 1616)
+#iu-case-cite("BAG", decision-date, "1 ABR 22/21", "Open Legal Data", rn: 43)
+```
 
 ## Check before submission
 

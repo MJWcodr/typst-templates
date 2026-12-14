@@ -4,7 +4,7 @@
   author: "Jane Beispiel",
   course_of_study: "Informatik",
   student_number: "00000000",
-  paper-title: "Vergleich zweier Sortierverfahren anhand synthetischer Daten",
+  title: "Vergleich zweier Sortierverfahren anhand synthetischer Daten",
   tutor: "Prof. Dr. Alex Beispiel",
   date: datetime(year: 2027, month: 5, day: 11),
   abstract-de: [

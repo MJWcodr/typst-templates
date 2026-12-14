@@ -1,4 +1,4 @@
-#import "@local/iu-template:0.1.0": template, iu-bibliography-style, iu-figure, iu-source-cite
+#import "@local/iu-template:0.2.0": template, iu-bibliography-style, iu-figure, iu-source-cite
 
 #show: template.with(
   author: "Jane Beispiel",
@@ -7,23 +7,22 @@
   subject_id: "BEISPIEL01",
   tutor: "Dr. Alex Beispiel",
   course-name: "Beispielkurs",
-  paper-title: "Advanced Workbook mit fiktiven Beispielen",
+  title: "Advanced Workbook mit fiktiven Beispielen",
   type_of_work: "Advanced Workbook",
   lang: "de",
-  heading-numbering: none, // The task headings include the assessment's task numbers.
   bibliography: bibliography("bibliography.yml"),
 )
 
-= Aufgabe 1
+= Kurzbelege
 
 Hier beginnt deine erste Antwort. Beispiel für einen Kurzbeleg mit
 Seitenangabe @smith2023quantum[S. 46].
 
-= Aufgabe 2
+= Zweites Thema
 
 Hier beginnt deine zweite Antwort.
 
-= Aufgabe 3
+= Literaturliste
 
 Hier beginnt deine dritte Antwort. Eine separate Literaturliste kann Teil
 einer Antwort sein, wenn die Aufgabenstellung das verlangt.
@@ -35,7 +34,7 @@ einer Antwort sein, wenn die Aufgabenstellung das verlangt.
   full: true,
 )
 
-= Aufgabe 4
+= Beschriftete Tabellen
 
 Hier beginnt deine vierte Antwort.
 
@@ -47,10 +46,10 @@ Hier beginnt deine vierte Antwort.
   ).],
 )
 
-= Aufgabe 5
+= Fünftes Thema
 
 Hier beginnt deine fünfte Antwort.
 
-= Aufgabe 6
+= Sechstes Thema
 
 Hier beginnt deine sechste Antwort.

@@ -21,6 +21,93 @@
   cite(key, supplement: supplement)
 }
 
+// IU Zitierleitfaden 2.4.2: cite statutes directly in the text.
+#let iu-law(
+  statute,
+  provision,
+  article: false,
+  through: none,
+  abs: none,
+  uabs: none,
+  satz: none,
+  hs: none,
+  nr: none,
+  buchst: none,
+  lit: none,
+  alt: none,
+  fall: none,
+  version: none,
+) = {
+  let nbsp = "\u{00a0}"
+  let provisions = if type(provision) == array { provision } else {
+    (provision,)
+  }
+  assert(provisions.len() > 0, message: "Supply at least one provision.")
+  assert(
+    through == none or provisions.len() == 1,
+    message: "Supply one starting provision with `through`.",
+  )
+
+  let multiple = provisions.len() > 1 or through != none
+  let sign = if article { "Art." } else if multiple { "§§" } else { "§" }
+  let numbers = provisions.map(str).join(", ")
+  if through != none { numbers += "–" + str(through) }
+  let parts = (sign + nbsp + numbers,)
+
+  for (label, value) in (
+    ("Abs.", abs),
+    ("UAbs.", uabs),
+    ("S.", satz),
+    ("Hs.", hs),
+    ("Nr.", nr),
+    ("Buchst.", buchst),
+    ("lit.", lit),
+    ("Alt.", alt),
+    ("Fall", fall),
+  ) {
+    if value != none { parts.push(label + nbsp + str(value)) }
+  }
+  parts.push(statute)
+  if version != none { parts.push("idF" + nbsp + "v." + nbsp + str(version)) }
+  parts.join(" ")
+}
+
+// IU Zitierleitfaden 2.4.2: decisions use a parenthetical court and source reference.
+#let iu-case-cite(
+  court,
+  date,
+  docket,
+  source,
+  year: none,
+  page: none,
+  rn: none,
+  record: none,
+) = {
+  let nbsp = "\u{00a0}"
+  let is-journal = (
+    year != none and page != none and rn == none and record == none
+  )
+  let is-database = rn != none and year == none and page == none
+  assert(
+    is-journal or is-database,
+    message: "Supply `year` and `page` for a journal, or `rn` and an optional `record` for a database.",
+  )
+
+  let publication = if is-journal {
+    (source, str(year), "S." + nbsp + str(page))
+  } else if record != none {
+    (source + " " + record + " Rn." + nbsp + str(rn),)
+  } else {
+    (source, "Rn." + nbsp + str(rn))
+  }
+  let decision = (
+    court,
+    date.display("[day].[month].[year]"),
+    docket.replace(" ", nbsp),
+  )
+  "(" + (decision + publication).join(", ") + ")"
+}
+
 // Wrap a figure or table with its source so both stay with the caption.
 #let iu-figure(body, caption: none, source: none, kind: auto, ..options) = {
   let kind = if kind != auto { kind } else if body.func() == table { table } else { image }
@@ -47,8 +134,8 @@
   course_of_study: none,
   student_number: none,
   type_of_work: none,
-  subject: none, // Legacy title when paper-title is omitted
-  paper-title: none,
+  title: none,
+  subtitle: none,
   course-name: none,
   subject_id: none,
   tutor: none,
@@ -86,12 +173,10 @@
 ) = {
   let is-thesis = thesis-options != none
   let iu-style = iu-bibliography-style(lang: lang)
-  let title = if paper-title == none { subject } else { paper-title }
-  let course = if course-name == none and paper-title != none { subject } else { course-name }
+  let main-title = if title in (none, "", []) { course-name } else { title }
 
   if sys.inputs.at("iu-submission-check", default: "false") == "true" {
     let fields = (
-      ("paper-title", title),
       ("author", author),
       ("course_of_study", course_of_study),
       ("student_number", student_number),
@@ -99,7 +184,11 @@
       ("tutor", tutor),
       ("date", date),
     )
-    if not is-thesis { fields.push(("course-name", course)) }
+    if is-thesis {
+      fields.push(("title", main-title))
+    } else {
+      fields.push(("course-name", course-name))
+    }
     let hints = fields.filter(((_, value)) => value in (none, "", [])).map(
       ((field, _)) => "Set `" + field + "` for the cover.",
     )
@@ -113,9 +202,9 @@
     }
     assert(hints.len() == 0, message: "IU submission check:\n- " + hints.join("\n- "))
   }
-  let title-text = title
-  if type(title) == str {
-    let words = title.split(" ")
+  let title-text = main-title
+  if type(main-title) == str {
+    let words = main-title.split(" ")
     if words.len() >= 2 {
       title-text = words.slice(0, -1).join(" ") + "\u{00a0}" + words.last()
     }
@@ -166,8 +255,9 @@
   //
   // Document Metadata
   //
+  let full-title = (main-title, subtitle).filter(value => value not in (none, "", [])).join(": ")
   set document(
-    title: (title, type_of_work).filter(value => value != none).join(" - "),
+    title: (full-title, type_of_work).filter(value => value != none).join(" - "),
     author: if author == none { () } else { author },
     date: if type(date) == datetime { date } else { auto },
   )
@@ -182,7 +272,7 @@
     inset: (bottom: 6pt, left: 2pt),
     grid(
       columns: (75%, 25%),
-      text(8pt, (if type_of_work != none { strong(type_of_work) }, title)
+      text(8pt, (if type_of_work != none { strong(type_of_work) }, main-title)
         .filter(value => value != none)
         .join([#h(8pt)|#h(8pt)])),
       align(right, text(8pt, author)),
@@ -211,14 +301,14 @@
   show heading: set align(left)
   show heading: set par(justify: false)
   show heading: set text(weight: "bold", size: 11pt, bottom-edge: "descender")
-  show heading: set block(above: 12pt, below: 6pt)
-  // Match the visible gaps from the IU formatting PDF and the LibreOffice
-  // DOCX reference. Typst measures block spacing from the text box.
-  // TODO: Verify both gaps with the same DOCX exported from Microsoft Word.
+  // Match the visible gaps measured in a LibreOffice-rendered DOCX using
+  // IU's Word settings: 1.5 lines, 12pt before, and 12pt or 6pt after.
+  // Typst measures block spacing from tighter text boxes.
+  show heading: set block(above: 24pt, below: 15pt)
   show heading.where(level: 1): set text(size: 16pt)
-  show heading.where(level: 1): set block(below: 22pt)
+  show heading.where(level: 1): set block(below: 24pt)
   show heading.where(level: 2): set text(size: 14pt)
-  show heading.where(level: 2): set block(below: 15pt)
+  show heading.where(level: 2): set block(below: 17pt)
 
   show outline: set par(justify: false)
   show outline.entry: set text(weight: "regular")
@@ -288,7 +378,16 @@
       }
     } else { date }
 
-    let cover-title = text(24pt, weight: "bold", hyphenate: false, title-text)
+    let cover-course = if course-name not in (none, "", [], main-title) {
+      course-name
+    }
+    let cover-title = text(
+      if title_page_layout == "classic" { 24pt } else { 27pt },
+      weight: "bold", hyphenate: false, title-text,
+    )
+    let cover-subtitle = if subtitle not in (none, "", []) {
+      block(above: 0.6em, text(14pt, hyphenate: false, subtitle))
+    }
 
     // Student/tutor/date information as a label-value table
     let info = (
@@ -298,6 +397,10 @@
       (label_tutor, tutor),
       (label_date, formatted_date),
     ).filter(p => p.at(1) != none)
+    let cover-info = if cover-course != none {
+      let label = if lang == "en" { "Course" } else { "Kurs" }
+      ((label, cover-course),) + info
+    } else { info }
     let info_table = block(
       stroke: (top: 1pt + accent_color),
       inset: (top: 0.8em),
@@ -305,7 +408,7 @@
         columns: (auto, 1fr),
         column-gutter: 2em,
         row-gutter: 0.6em,
-        ..info
+        ..cover-info
           .map(p => (
             text(10pt, weight: "bold")[#(p.at(0)):],
             text(11pt, p.at(1)),
@@ -324,7 +427,8 @@
       linebreak()
       [#label_course: #course_of_study]
       v(1fr)
-      text(20pt, weight: "bold", title)
+      text(20pt, weight: "bold", main-title)
+      cover-subtitle
       v(1fr)
       author
       linebreak()
@@ -336,23 +440,34 @@
     } else if title_page_layout == "classic" {
       v(3em)
       if type_of_work != none { block(below: 0.8em, text(12pt, type_of_work)) }
-      if course != none { block(text(12pt, course)) }
+      if cover-course != none { block(text(12pt, cover-course)) }
       cover-title
+      cover-subtitle
       block(inset: (top: 3em), text(12pt, info.map(p => [
         *#(p.at(0)):* #(p.at(1))
       ]).join(linebreak())))
     } else {
-      v(0.7fr)
-      if type_of_work != none {
-        block(below: 1.5em, box(
-          fill: accent_color,
-          inset: (x: 0.6em, y: 0.28em),
-          text(12pt, weight: "bold", tracking: 0.08em, upper(type_of_work)),
-        ))
+      v(1fr)
+      {
+        set block(spacing: 0pt)
+        if type_of_work != none {
+          block(box(
+            fill: accent_color,
+            inset: (x: 0.6em, y: 0.25em),
+            text(11pt, weight: "bold", tracking: 0.08em, upper(type_of_work)),
+          ))
+          v(12pt)
+        }
+        block({
+          set par(leading: 0.45em)
+          cover-title
+        })
+        if cover-subtitle != none {
+          v(8pt)
+          cover-subtitle
+        }
       }
-      if course != none { block(text(12pt, course)) }
-      cover-title
-      v(1.3fr)
+      v(1fr)
       info_table
     }
 
@@ -377,23 +492,28 @@
       pagebreak(weak: true)
     }
 
-    heading(outlined: false, [#label_toc])
-    v(12pt)
     {
+      show heading: set block(below: 12pt)
+      heading(numbering: none, outlined: false, [#label_toc])
+    }
+    {
+      show outline.entry: set block(spacing: 1.05em)
+      show outline.entry: set outline.entry(fill: repeat([.], gap: 0.04em))
       show outline.entry: set text(hyphenate: false)
       show outline.entry.where(level: 1): set text(weight: "bold")
       show outline.entry: it => {
         let prefix = it.prefix()
-        let entry = it.body() + h(0.3em) + box(width: 1fr, it.fill) + h(0.3em) + it.page()
-        let row = if it.element.numbering == none {
-          pad(left: (it.level - 1) * 1.2em, par(hanging-indent: 1em, entry))
+        let inner = it.inner()
+        let row = if prefix == none {
+          it.indented(none, par(hanging-indent: 1em, inner))
         } else {
-          it.indented(prefix, entry)
+          // Align titles at each depth and leave room for longer custom numbers.
+          let gap = calc.max(5.5pt, 22pt + 4pt * it.level - measure(prefix).width)
+          it.indented(prefix, inner, gap: gap)
         }
         link(it.element.location(), row)
-        v(3pt)
       }
-      outline(title: none, depth: 3)
+      outline(title: none, depth: 3, indent: 1.1em)
     }
 
     if is-thesis {
@@ -533,6 +653,8 @@
 
   {
     set heading(numbering: heading-numbering)
+    // Align the opening text with the 72pt heading position in the DOCX sample.
+    if body != [] { v(16pt) }
     body
   }
 
