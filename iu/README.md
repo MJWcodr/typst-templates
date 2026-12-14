@@ -14,6 +14,8 @@ Use the exported `iu-figure` for captioned figures or tables with a source line.
 
 Body chapters are numbered by default (`1`, `1.1`, `1.1.1`), including in the workbook starter. The table of contents uses dotted leaders and indented subsections. Only first-level entries are bold. Set `heading-numbering: none` for documents that use unnumbered headings, for example when a course requires the task numbers as part of the heading text.
 
+Set `hanging-heading-numbers: true` to place numbers 1.27 cm left of the heading text, which stays aligned with the body text. This reproduces the hanging-number layout used in some IU task sheets. It is opt-in because the general design guide requires exactly 2 cm page margins but does not explicitly define outdented heading numbers; follow course-specific instructions or confirm this variation with your tutor before submission. Unnumbered headings and table-of-contents entries are unchanged.
+
 Set `block-quote-marks: true` if your instructor requires visible quotation marks around block quotes. For one block, use `quote(block: true, quotes: true)`. The source stays outside the quotation marks.
 
 ## Advanced Workbook

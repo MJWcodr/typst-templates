@@ -11,6 +11,7 @@
   subtitle: "An introduction to sorting algorithms",
   type_of_work: "Academic Paper",
   bibliography: bibliography("example.bib"),
+  hanging-heading-numbers: true,
   compact_layout: false,
 )
 

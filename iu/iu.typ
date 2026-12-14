@@ -153,6 +153,7 @@
   date: datetime.today(),
   lang: "de",
   heading-numbering: "1.1",
+  hanging-heading-numbers: false,
   block-quote-marks: false,
   use_iu_required_fonts: true,
   font-family: auto,
@@ -309,6 +310,25 @@
   show heading.where(level: 1): set block(below: 24pt)
   show heading.where(level: 2): set text(size: 14pt)
   show heading.where(level: 2): set block(below: 17pt)
+
+  show heading: it => {
+    if hanging-heading-numbers and it.numbering != none {
+      let number-width = 1.27cm
+      let number = numbering(it.numbering, ..counter(heading).at(it.location()))
+      block(
+        width: 100% + number-width,
+        inset: (left: -number-width),
+        grid(
+          columns: (number-width, 1fr),
+          column-gutter: 0pt,
+          number,
+          it.body,
+        ),
+      )
+    } else {
+      it
+    }
+  }
 
   show outline: set par(justify: false)
   show outline.entry: set text(weight: "regular")
