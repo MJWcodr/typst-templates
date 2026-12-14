@@ -447,7 +447,7 @@
         *#(p.at(0)):* #(p.at(1))
       ]).join(linebreak())))
     } else {
-      v(1fr)
+      v(0.8fr)
       {
         set block(spacing: 0pt)
         if type_of_work != none {
@@ -467,7 +467,7 @@
           cover-subtitle
         }
       }
-      v(1fr)
+      v(1.2fr)
       info_table
     }
 
