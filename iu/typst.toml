@@ -1,6 +1,6 @@
 [package]
 name = "iu-template"
-version = "0.2.0"
+version = "1.2.0"
 entrypoint = "iu.typ"
 authors = ["Matthias Wünsch"]
 license = "MIT"
