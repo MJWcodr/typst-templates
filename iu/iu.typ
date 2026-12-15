@@ -299,6 +299,13 @@
     hyphenate: true,
   )
 
+  // Underline external links while keeping document navigation unobtrusive.
+  show link: it => if type(it.dest) == str {
+    text(fill: black, underline(stroke: black, it))
+  } else {
+    it
+  }
+
   show heading: set align(left)
   show heading: set par(justify: false)
   show heading: set text(weight: "bold", size: 11pt, bottom-edge: "descender")
@@ -662,6 +669,8 @@
   // "!." (e.g. the Tracol entry). CSL cannot test a title's last character,
   // so the cleanup happens here and covers every bibliography in the document.
   show bib-el: it => {
+    // Keep bibliography URLs clickable with plain text styling.
+    show underline: it => it.body
     show regex("[?!]\\."): m => m.text.slice(0, -1)
     if it.style == iu-style {
       show block: entry => par(hanging-indent: 1.27cm, entry.body)
