@@ -10,7 +10,7 @@ commitizen:
       docs: PATCH
       feature: MINOR
       hotfix: PATCH
-      perf: MINOR
+      performance: MINOR
       refactor: PATCH
       style: PATCH
       test: MINOR
@@ -99,4 +99,6 @@ commitizen:
   tag_format: $major.$minor.$patch
   update_changelog_on_bump: true
   use_shortcuts: true
-  version: 1.3.0
+  version: 1.4.0
+  version_files:
+  - iu/typst.toml:version =

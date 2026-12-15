@@ -18,6 +18,8 @@
 				typstfmt
 				typstyle
 				roboto
+				commitizen
+				pre-commit
 			];
 		};
 	};

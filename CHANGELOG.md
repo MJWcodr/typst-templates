@@ -1,3 +1,9 @@
+## 1.4.0 (2026-12-15)
+
+### Feature
+
+- update link underline
+
 ## 1.3.0 (2026-12-14)
 
 ### Feature
